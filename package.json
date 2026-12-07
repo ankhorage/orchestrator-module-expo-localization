@@ -101,7 +101,7 @@
   },
   "dependencies": {
     "@ankhorage/capability": "^0.2.1",
-    "@ankhorage/contracts": "^26.0.0",
+    "@ankhorage/contracts": "^28.5.0",
     "@ankhorage/expo-runtime": "^7.0.4",
     "@ankhorage/orchestrator": "^0.4.4"
   },
