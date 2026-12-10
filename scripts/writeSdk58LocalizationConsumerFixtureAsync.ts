@@ -14,7 +14,8 @@ export async function writeSdk58LocalizationConsumerFixtureAsync(
   ]);
 }
 
-interface PlatformProjection {
+export interface PlatformProjection {
+  readonly localization: { readonly name: string; readonly version: string };
   readonly runtime: Readonly<Record<string, { readonly name: string; readonly version: string }>>;
   readonly expoRouter: { readonly name: string; readonly version: string };
   readonly metroRuntime: { readonly name: string; readonly version: string };
