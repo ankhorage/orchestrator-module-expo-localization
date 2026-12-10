@@ -4,8 +4,8 @@ import path from 'node:path';
 
 import { EXPO_PLATFORM } from '@ankhorage/expo-runtime/platform';
 
-import { assertSdk57LocalizationConsumerAsync } from './assertSdk57LocalizationConsumerAsync';
-import { writeSdk57LocalizationConsumerFixtureAsync } from './writeSdk57LocalizationConsumerFixtureAsync';
+import { assertSdk58LocalizationConsumerAsync } from './assertSdk58LocalizationConsumerAsync';
+import { writeSdk58LocalizationConsumerFixtureAsync } from './writeSdk58LocalizationConsumerFixtureAsync';
 
 interface CommandOptions {
   readonly capture?: boolean;
@@ -45,13 +45,14 @@ interface PlatformProjection {
   readonly expoRouter: { readonly name: string; readonly version: string };
   readonly metroRuntime: { readonly name: string; readonly version: string };
   readonly requiredPeers: readonly { readonly name: string; readonly version: string }[];
+  readonly expoInstallExcludes: readonly string[];
   readonly tooling: {
     readonly typescript: { readonly name: string; readonly version: string };
   };
 }
 
 const repositoryRoot = path.resolve(import.meta.dir, '..');
-const scratchRoot = await mkdtemp(path.join(tmpdir(), 'expo-localization-sdk57-'));
+const scratchRoot = await mkdtemp(path.join(tmpdir(), 'expo-localization-sdk58-'));
 const candidatePackageName = '@ankhorage/orchestrator-module-expo-localization';
 
 try {
@@ -112,11 +113,16 @@ try {
       EXPO_PLATFORM.packages.constants,
       EXPO_PLATFORM.packages.linking,
       EXPO_PLATFORM.navigation.safeArea,
+      EXPO_PLATFORM.animation.gestureHandler,
+      EXPO_PLATFORM.animation.reanimated,
+      EXPO_PLATFORM.animation.worklets,
+      EXPO_PLATFORM.ui.svg,
     ],
+    expoInstallExcludes: [EXPO_PLATFORM.ui.svg.expoInstallExclude],
     tooling: { typescript: EXPO_PLATFORM.tooling.typescript },
   };
 
-  await writeSdk57LocalizationConsumerFixtureAsync(
+  await writeSdk58LocalizationConsumerFixtureAsync(
     consumerRoot,
     candidatePath,
     expectedPlatform,
@@ -129,7 +135,7 @@ try {
       'bun',
       [
         '-e',
-        "import { EXPO_PLATFORM } from '@ankhorage/expo-runtime/platform'; console.log(JSON.stringify({ localization: EXPO_PLATFORM.packages.localization, runtime: EXPO_PLATFORM.runtime, expoRouter: EXPO_PLATFORM.navigation.expoRouter, metroRuntime: EXPO_PLATFORM.packages.metroRuntime, requiredPeers: [EXPO_PLATFORM.packages.camera, EXPO_PLATFORM.packages.constants, EXPO_PLATFORM.packages.linking, EXPO_PLATFORM.navigation.safeArea], tooling: { typescript: EXPO_PLATFORM.tooling.typescript } }));",
+        "import { EXPO_PLATFORM } from '@ankhorage/expo-runtime/platform'; console.log(JSON.stringify({ localization: EXPO_PLATFORM.packages.localization, runtime: EXPO_PLATFORM.runtime, expoRouter: EXPO_PLATFORM.navigation.expoRouter, metroRuntime: EXPO_PLATFORM.packages.metroRuntime, requiredPeers: [EXPO_PLATFORM.packages.camera, EXPO_PLATFORM.packages.constants, EXPO_PLATFORM.packages.linking, EXPO_PLATFORM.navigation.safeArea, EXPO_PLATFORM.animation.gestureHandler, EXPO_PLATFORM.animation.reanimated, EXPO_PLATFORM.animation.worklets, EXPO_PLATFORM.ui.svg], expoInstallExcludes: [EXPO_PLATFORM.ui.svg.expoInstallExclude], tooling: { typescript: EXPO_PLATFORM.tooling.typescript } }));",
       ],
       consumerRoot,
       { capture: true },
@@ -143,7 +149,7 @@ try {
   }
   await writeApplyScriptAsync(consumerRoot);
   await runAsync('bun', ['apply-module.ts'], consumerRoot);
-  await assertSdk57LocalizationConsumerAsync({
+  await assertSdk58LocalizationConsumerAsync({
     candidate,
     consumerRoot,
     expectedPackages,
@@ -169,7 +175,7 @@ try {
   );
   await assertNativeLocalesAsync(consumerRoot);
 
-  console.log('SDK 57 packed Localization consumer acceptance passed for Web, Android, and iOS.');
+  console.log('SDK 58 packed Localization consumer acceptance passed for Web, Android, and iOS.');
 } finally {
   await rm(scratchRoot, { recursive: true, force: true });
 }

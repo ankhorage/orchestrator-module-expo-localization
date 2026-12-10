@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export async function writeSdk57LocalizationConsumerFixtureAsync(
+export async function writeSdk58LocalizationConsumerFixtureAsync(
   consumerRoot: string,
   candidatePath: string,
   platform: PlatformProjection,
@@ -19,6 +19,7 @@ interface PlatformProjection {
   readonly expoRouter: { readonly name: string; readonly version: string };
   readonly metroRuntime: { readonly name: string; readonly version: string };
   readonly requiredPeers: readonly { readonly name: string; readonly version: string }[];
+  readonly expoInstallExcludes: readonly string[];
   readonly tooling: {
     readonly typescript: { readonly name: string; readonly version: string };
   };
@@ -78,18 +79,19 @@ async function writeConsumerPackageAsync(
     ].map((dependency) => [dependency.name, dependency.version]),
   );
   const packageJson = {
-    name: 'expo-localization-sdk57-acceptance',
+    name: 'expo-localization-sdk58-acceptance',
     version: '0.0.0',
     private: true,
     type: 'module',
     main: 'expo-router/entry',
     dependencies: {
-      ...platformDependencies,
       ...adminViewDependencies,
-      '@ankhorage/orchestrator': '0.3.1',
+      ...platformDependencies,
+      '@ankhorage/orchestrator': '0.4.6',
       '@ankhorage/orchestrator-module-expo-localization': `file:${candidatePath}`,
-      '@ankhorage/runtime': '2.2.0',
+      '@ankhorage/runtime': '^5.10.3',
     },
+    expo: { install: { exclude: platform.expoInstallExcludes } },
     devDependencies: {
       [platform.tooling.typescript.name]: platform.tooling.typescript.version,
     },

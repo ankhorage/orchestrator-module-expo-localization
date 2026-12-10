@@ -92,7 +92,7 @@
     "format:check": "ankhorage-prettier --check .",
     "test": "bun test",
     "typecheck": "bun x tsc --noEmit -p tsconfig.json && bun x tsc --noEmit -p tsconfig.scripts.json",
-    "validate:sdk57-consumer": "bun scripts/validateSdk57Consumer.ts",
+    "validate:sdk58-consumer": "bun scripts/validateSdk58Consumer.ts",
     "changeset:status": "ankhorage-changeset status --since=origin/main",
     "changeset": "ankhorage-changeset",
     "docs": "ankhorage-prettier --check README.md",
@@ -100,13 +100,13 @@
     "knip:check": "ankhorage-knip"
   },
   "dependencies": {
-    "@ankhorage/capability": "^0.2.1",
-    "@ankhorage/contracts": "^26.0.0",
+    "@ankhorage/capability": "^0.2.3",
+    "@ankhorage/contracts": "^28.5.0",
     "@ankhorage/expo-runtime": "^8.0.0",
-    "@ankhorage/orchestrator": "^0.4.4"
+    "@ankhorage/orchestrator": "^0.4.6"
   },
   "peerDependencies": {
-    "@ankhorage/zora": "^24.1.2 || ^25.0.0",
+    "@ankhorage/zora": "^28.12.3",
     "react": ">=18.2.0"
   },
   "peerDependenciesMeta": {
@@ -119,12 +119,12 @@
   },
   "devDependencies": {
     "@ankhorage/devtools": "^2.3.6",
-    "@ankhorage/zora": "^25.8.3",
+    "@ankhorage/zora": "^28.12.3",
     "@types/bun": "^1.4.2",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
-    "react": "19.2.3",
-    "react-native": "0.86.2",
+    "react": "19.3.0",
+    "react-native": "0.88.2",
     "typescript": "~6.0.3"
   },
   "packageManager": "bun@1.4.2",
