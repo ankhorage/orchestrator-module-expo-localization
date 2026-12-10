@@ -4,11 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join, parse, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { assertNonEmptyString } from './utils/assertNonEmptyString.ts';
-import { assertRecord } from './utils/assertRecord.ts';
-import { isRecord } from './utils/isRecord.ts';
-import { runSkillCli } from './utils/runSkillCli.ts';
-
 interface OwnerRequirement {
   exports: readonly string[];
   minimumVersion: string;
@@ -37,8 +32,6 @@ interface ManifestComposition extends Record<string, unknown> {
 interface ColorTheoryApi extends Record<string, unknown> {
   COLOR_HARMONIES: readonly string[];
   COLOR_HARMONY_CATALOG: readonly Record<string, unknown>[];
-  TONE_PAIR_CATALOG: readonly Record<string, unknown>[];
-  resolveTonePair: (...arguments_: unknown[]) => unknown;
 }
 
 interface ContractsApi extends Record<string, unknown> {
@@ -48,10 +41,12 @@ interface ContractsApi extends Record<string, unknown> {
 
 interface TemplatesApi extends Record<string, unknown> {
   CATEGORY_PRESETS: Record<string, Record<string, unknown>>;
+  TONE_PAIR_CATALOG: readonly Record<string, unknown>[];
   assertTemplateManifestReady: (composition: ManifestComposition) => Record<string, unknown>;
   compileCategoryDesign: (category: string, theme: Record<string, unknown>) => DesignCompilation;
   composeCategoryAppManifest: (input: Record<string, unknown>) => ManifestComposition;
   resolveCategoryDesignPreset: (...arguments_: unknown[]) => unknown;
+  resolveTonePair: (...arguments_: unknown[]) => unknown;
   validateTemplateManifest: (
     manifest: Record<string, unknown>,
     authoringState: string,
@@ -121,7 +116,7 @@ interface LoadedOwnerModule {
 }
 
 const OWNER_RELEASES = {
-  colorTheory: { packageName: '@ankhorage/color-theory', minimumVersion: '0.4.0' },
+  colorTheory: { packageName: '@ankhorage/color-theory', minimumVersion: '0.3.1' },
   contracts: { packageName: '@ankhorage/contracts', minimumVersion: '22.0.2' },
   templates: { packageName: '@ankhorage/templates', minimumVersion: '12.0.3' },
   zora: { packageName: '@ankhorage/zora', minimumVersion: '21.1.0' },
@@ -131,7 +126,7 @@ const OWNER_REQUIREMENTS = {
   colorTheory: {
     ...OWNER_RELEASES.colorTheory,
     specifier: '@ankhorage/color-theory',
-    exports: ['COLOR_HARMONIES', 'COLOR_HARMONY_CATALOG', 'TONE_PAIR_CATALOG', 'resolveTonePair'],
+    exports: ['COLOR_HARMONIES', 'COLOR_HARMONY_CATALOG'],
   },
   contracts: {
     ...OWNER_RELEASES.contracts,
@@ -143,6 +138,8 @@ const OWNER_REQUIREMENTS = {
     specifier: '@ankhorage/templates',
     exports: [
       'CATEGORY_PRESETS',
+      'TONE_PAIR_CATALOG',
+      'resolveTonePair',
       'resolveCategoryDesignPreset',
       'compileCategoryDesign',
       'composeCategoryAppManifest',
@@ -214,7 +211,7 @@ export async function inspectOwnerApis(targetDirectory = process.cwd()) {
     categoryPresets: owners.templates.CATEGORY_PRESETS,
     harmonyIds: owners.colorTheory.COLOR_HARMONIES,
     harmonies: owners.colorTheory.COLOR_HARMONY_CATALOG,
-    tonePairs: owners.colorTheory.TONE_PAIR_CATALOG,
+    tonePairs: owners.templates.TONE_PAIR_CATALOG,
     navigatorTypes: owners.contracts.NAVIGATOR_TYPES,
     components: componentMetadata.map((meta) => meta.name).sort(),
     events: componentMetadata
@@ -326,7 +323,7 @@ function resolveRegionNode(
   componentMeta: Record<string, ComponentMetadata | undefined>,
 ) {
   const component = typeof region.component === 'string' ? region.component : null;
-  const meta = component === null ? null : new Map(Object.entries(componentMeta)).get(component);
+  const meta = component === null ? null : componentMeta[component];
   if (meta && meta.directManifestNode && meta.manifestPolicy?.kind !== 'unresolved-element') {
     const props = assertSupportedProps(region.props ?? {}, meta, region.id);
     return {
@@ -421,17 +418,17 @@ function assertSupportedThemeRecipes(
     ['components', 'component'],
     ['patterns', 'pattern'],
   ]) {
-    const overrides = new Map(Object.entries(recipes)).get(group);
+    const overrides = recipes[group];
     if (overrides === undefined) continue;
     assertRecord(overrides, `theme.recipes.${group}`);
     for (const [recipeName, fields] of Object.entries(overrides)) {
-      const meta = new Map(Object.entries(recipeMeta)).get(recipeName);
+      const meta = recipeMeta[recipeName];
       if (meta?.kind !== kind) {
         throw new Error(`Unknown ZORA ${kind} theme recipe: ${recipeName}.`);
       }
       assertRecord(fields, `theme recipe ${recipeName}`);
       for (const [fieldName, value] of Object.entries(fields)) {
-        const fieldMeta = new Map(Object.entries(meta.fields)).get(fieldName);
+        const fieldMeta = meta.fields[fieldName];
         if (fieldMeta === undefined) {
           throw new Error(`Unsupported ZORA theme recipe value: ${recipeName}.${fieldName}.`);
         }
@@ -546,9 +543,7 @@ function resolvePublicExportPath(
       ? '.'
       : `./${specifier.slice(requirement.packageName.length + 1)}`;
   const exportsField = packageManifest.exports;
-  const rawExport = isRecord(exportsField)
-    ? new Map(Object.entries(exportsField)).get(exportKey)
-    : null;
+  const rawExport = isRecord(exportsField) ? exportsField[exportKey] : null;
   const exportTarget = selectImportExportTarget(rawExport);
   if (!exportTarget?.startsWith('./')) {
     throw ownerError(requirement, `does not expose the import target for ${specifier}`);
@@ -561,8 +556,7 @@ function selectImportExportTarget(rawExport: unknown): string | null {
   if (typeof rawExport === 'string') return rawExport;
   if (!isRecord(rawExport)) return null;
   for (const condition of ['import', 'default', 'bun', 'browser', 'react-native']) {
-    const target = new Map(Object.entries(rawExport)).get(condition);
-    if (typeof target === 'string') return target;
+    if (typeof rawExport[condition] === 'string') return rawExport[condition];
   }
   return null;
 }
@@ -578,13 +572,13 @@ function ownerError(requirement: OwnerRequirement, detail: string, cause?: unkno
 
 /*** Compare stable semantic versions needed by the released public API gates. */
 function compareVersions(left: string, right: string): number {
-  const [leftMajor, leftMinor, leftPatch] = parseVersion(left);
-  const [rightMajor, rightMinor, rightPatch] = parseVersion(right);
-  return (
-    [leftMajor - rightMajor, leftMinor - rightMinor, leftPatch - rightPatch].find(
-      (difference) => difference !== 0,
-    ) ?? 0
-  );
+  const leftParts = parseVersion(left);
+  const rightParts = parseVersion(right);
+  for (let index = 0; index < 3; index += 1) {
+    const difference = leftParts[index] - rightParts[index];
+    if (difference !== 0) return difference;
+  }
+  return 0;
 }
 
 /*** Parse the numeric major, minor, and patch tuple from a semantic version. */
@@ -597,13 +591,13 @@ function parseVersion(version: string): [number, number, number] {
 /*** Read and validate the screen tree boundary supplied by portable JSON input. */
 function readManifestScreens(value: unknown): Record<string, ManifestScreen | undefined> {
   assertRecord(value, 'screens');
-  return Object.fromEntries<ManifestScreen>(
-    Object.entries(value).map(([screenId, screen]) => {
-      assertRecord(screen, `screen "${screenId}"`);
-      assertManifestNode(screen.root, `screen "${screenId}" root`);
-      return [screenId, { ...screen, root: screen.root }];
-    }),
-  );
+  const screens: Record<string, ManifestScreen> = {};
+  for (const [screenId, screen] of Object.entries(value)) {
+    assertRecord(screen, `screen "${screenId}"`);
+    assertManifestNode(screen.root, `screen "${screenId}" root`);
+    screens[screenId] = { ...screen, root: screen.root };
+  }
+  return screens;
 }
 
 /*** Validate one manifest node recursively before region insertion. */
@@ -631,10 +625,6 @@ function assertRegion(value: Record<string, unknown>): asserts value is Region {
 function assertColorTheoryApi(value: Record<string, unknown>): asserts value is ColorTheoryApi {
   assertStringArray(value.COLOR_HARMONIES, 'COLOR_HARMONIES');
   assertRecordArray(value.COLOR_HARMONY_CATALOG, 'COLOR_HARMONY_CATALOG');
-  assertRecordArray(value.TONE_PAIR_CATALOG, 'TONE_PAIR_CATALOG');
-  if (typeof value.resolveTonePair !== 'function') {
-    throw new Error('resolveTonePair must be a function.');
-  }
 }
 
 /*** Narrow the released Contracts capability surface used by this script. */
@@ -646,14 +636,16 @@ function assertContractsApi(value: Record<string, unknown>): asserts value is Co
 /*** Narrow the released Templates capability surface used by this script. */
 function assertTemplatesApi(value: Record<string, unknown>): asserts value is TemplatesApi {
   assertRecord(value.CATEGORY_PRESETS, 'CATEGORY_PRESETS');
+  assertRecordArray(value.TONE_PAIR_CATALOG, 'TONE_PAIR_CATALOG');
   for (const exportName of [
     'assertTemplateManifestReady',
     'compileCategoryDesign',
     'composeCategoryAppManifest',
     'resolveCategoryDesignPreset',
+    'resolveTonePair',
     'validateTemplateManifest',
   ]) {
-    if (typeof new Map(Object.entries(value)).get(exportName) !== 'function') {
+    if (typeof value[exportName] !== 'function') {
       throw new Error(`${exportName} must be a function.`);
     }
   }
@@ -737,6 +729,25 @@ function assertRecordArray(
   value.forEach((entry, index) => assertRecord(entry, `${label}[${index}]`));
 }
 
+/*** Require an object-shaped input value. */
+function assertRecord(value: unknown, label: string): asserts value is Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`${label} must be an object.`);
+  }
+}
+
+/*** Narrow unknown package export metadata to a record. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/*** Require a non-empty string input field. */
+function assertNonEmptyString(value: unknown, label: string): asserts value is string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`${label} must be a non-empty string.`);
+  }
+}
+
 /*** Run the portable command-line interface when this file is executed directly. */
 async function main() {
   const [command, inputPath] = process.argv.slice(2);
@@ -752,4 +763,9 @@ async function main() {
   throw new Error('Usage: owner-api.ts inspect | owner-api.ts compose <input.json>');
 }
 
-runSkillCli(import.meta.url, main);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
+}

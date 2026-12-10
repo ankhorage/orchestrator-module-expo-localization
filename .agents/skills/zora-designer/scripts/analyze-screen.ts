@@ -6,10 +6,6 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import { loadOwnerApis } from './owner-api.ts';
-import { assertNonEmptyString } from './utils/assertNonEmptyString.ts';
-import { assertRecord } from './utils/assertRecord.ts';
-import { isRecord } from './utils/isRecord.ts';
-import { runSkillCli } from './utils/runSkillCli.ts';
 
 const DEVTOOLS_PACKAGE_NAME = '@ankhorage/devtools';
 const UTILITY_PACKAGE_NAME = '@ankhorage/utility';
@@ -289,6 +285,23 @@ function assertOptionalString(value: unknown, label: string): asserts value is s
   if (value !== undefined) assertNonEmptyString(value, label);
 }
 
+/*** Require an object-shaped value. */
+function assertRecord(value: unknown, label: string): asserts value is Record<string, unknown> {
+  if (!isRecord(value)) throw new Error(`${label} must be an object.`);
+}
+
+/*** Narrow an unknown value to a record. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/*** Require a non-empty string. */
+function assertNonEmptyString(value: unknown, label: string): asserts value is string {
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`${label} must be a non-empty string.`);
+  }
+}
+
 /*** Run the portable recognition command when executed directly. */
 async function main(): Promise<void> {
   const [inputPath] = process.argv.slice(2);
@@ -299,4 +312,9 @@ async function main(): Promise<void> {
   console.log(JSON.stringify(await analyzeScreenAsync(input), null, 2));
 }
 
-runSkillCli(import.meta.url, main);
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
+  main().catch((error) => {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  });
+}
