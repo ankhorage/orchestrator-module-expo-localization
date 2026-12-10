@@ -86,16 +86,16 @@
   },
   "scripts": {
     "build": "rm -rf dist tsconfig.tsbuildinfo && bun x tsc -p tsconfig.json",
+    "docs": "ankhorage-prettier --check README.md",
+    "test": "bun test",
+    "typecheck": "bun x tsc --noEmit -p tsconfig.json && bun x tsc --noEmit -p tsconfig.scripts.json",
     "lint": "ankhorage-eslint . --max-warnings=0",
     "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
     "format": "ankhorage-prettier --write .",
     "format:check": "ankhorage-prettier --check .",
-    "test": "bun test",
-    "typecheck": "bun x tsc --noEmit -p tsconfig.json && bun x tsc --noEmit -p tsconfig.scripts.json",
     "validate:sdk58-consumer": "bun scripts/validateSdk58Consumer.ts",
     "changeset:status": "ankhorage-changeset status --since=origin/main",
     "changeset": "ankhorage-changeset",
-    "docs": "ankhorage-prettier --check README.md",
     "version-packages": "ankhorage-changeset version",
     "knip:check": "ankhorage-knip"
   },
@@ -118,16 +118,16 @@
     }
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.3.6",
+    "@ankhorage/devtools": "^2.17.7",
     "@ankhorage/zora": "^28.12.3",
-    "@types/bun": "^1.4.2",
+    "@types/bun": "^1.4.5",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "typescript": "~6.0.3"
   },
-  "packageManager": "bun@1.4.2",
+  "packageManager": "bun@1.4.5",
   "publishConfig": {
     "access": "public"
   }
