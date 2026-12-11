@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-export async function assertSdk57LocalizationConsumerAsync({
+export async function assertSdk58LocalizationConsumerAsync({
   candidate,
   consumerRoot,
   expectedPackages,
