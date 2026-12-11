@@ -107,7 +107,7 @@
     "@ankhorage/orchestrator": "^0.4.6"
   },
   "peerDependencies": {
-    "@ankhorage/zora": "^28.12.3",
+    "@ankhorage/zora": "^29.0.0",
     "expo": "^58.1.2",
     "react": ">=18.2.0",
     "react-native": "0.86.x || 0.88.x"
@@ -127,8 +127,8 @@
     }
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.17.7",
-    "@ankhorage/zora": "^28.12.3",
+    "@ankhorage/devtools": "^2.17.9",
+    "@ankhorage/zora": "^29.0.0",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
