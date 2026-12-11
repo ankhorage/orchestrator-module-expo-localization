@@ -1,5 +1,13 @@
 # @ankhorage/orchestrator-module-expo-localization
 
+## 0.7.5
+
+### Patch Changes
+
+- 16e33f9: Align the Expo localization module and its packed consumer acceptance with Expo Runtime 8 and Expo SDK 58.
+- 6a9d68e: Resolve the optional `/admin-view` subpath through the `react-native` platform condition and declare Expo and React Native as optional peers, so standalone packed installs without UI peers stay valid while the root entrypoint remains UI-independent.
+- 16e33f9: Update dependencies: `@ankhorage/capability`, `@ankhorage/contracts`, `@ankhorage/expo-runtime`, `@ankhorage/orchestrator`, `@ankhorage/zora`, `react-native`, `react`.
+
 ## 0.7.4
 
 ### Patch Changes
