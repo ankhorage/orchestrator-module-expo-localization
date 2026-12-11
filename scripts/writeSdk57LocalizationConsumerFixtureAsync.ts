@@ -4,7 +4,7 @@ import path from 'node:path';
 export async function writeSdk57LocalizationConsumerFixtureAsync(
   consumerRoot: string,
   candidatePath: string,
-  platform: PlatformProjection,
+  platform: ConsumerPlatformProjection,
   adminViewDependencies: Readonly<Record<string, string>>,
 ): Promise<void> {
   await Promise.all([
@@ -14,7 +14,7 @@ export async function writeSdk57LocalizationConsumerFixtureAsync(
   ]);
 }
 
-interface PlatformProjection {
+export interface ConsumerPlatformProjection {
   readonly runtime: Readonly<Record<string, { readonly name: string; readonly version: string }>>;
   readonly expoRouter: { readonly name: string; readonly version: string };
   readonly metroRuntime: { readonly name: string; readonly version: string };
@@ -66,7 +66,7 @@ async function writeConsumerConfigAsync(consumerRoot: string): Promise<void> {
 async function writeConsumerPackageAsync(
   consumerRoot: string,
   candidatePath: string,
-  platform: PlatformProjection,
+  platform: ConsumerPlatformProjection,
   adminViewDependencies: Readonly<Record<string, string>>,
 ): Promise<void> {
   const platformDependencies = Object.fromEntries(
