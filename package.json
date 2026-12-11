@@ -103,7 +103,7 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/contracts": "^28.5.0",
-    "@ankhorage/expo-runtime": "^8.0.0",
+    "@ankhorage/expo-runtime": "^9.0.0",
     "@ankhorage/orchestrator": "^0.4.6"
   },
   "peerDependencies": {
