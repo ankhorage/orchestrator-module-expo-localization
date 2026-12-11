@@ -7,46 +7,91 @@ on:
       - main
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
-  contents: write
+  contents: read
+  actions: read
 
 jobs:
   validate:
+    if: >-
+      github.event_name != 'pull_request' ||
+      github.event.pull_request.head.repo.full_name != github.repository ||
+      !contains(fromJSON('["renovate[bot]","ankhorage-renovate-sync[bot]"]'), github.event.pull_request.user.login) ||
+      !startsWith(github.head_ref, 'renovate/patch-') ||
+      !contains(github.event.pull_request.labels.*.name, 'renovate:patch')
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Record checkout tree
+        id: validation_context
+        if: github.event_name == 'pull_request'
+        run: echo "tree=$(git rev-parse 'HEAD^{tree}')" >> "$GITHUB_OUTPUT"
+
+      - name: Validation context base=${{ github.event.pull_request.base.sha }} head=${{ github.event.pull_request.head.sha }} tree=${{ steps.validation_context.outputs.tree }}
+        if: github.event_name == 'pull_request'
+        run: echo "Recorded validation context"
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.2'
+          bun-version: '1.4.5'
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '24'
 
       - name: Install dependencies
-        run: bun install
+        run: bun install --frozen-lockfile
 
-      - name: Synchronize managed skills
+      - name: Reject package version rollback
         if: github.event_name == 'pull_request'
         run: |
-          bunx @ankhorage/ankh devtools skills sync .
-          git config user.name "ankhorage-renovate-sync[bot]"
-          git config user.email "ankhorage-renovate-sync[bot]@users.noreply.github.com"
-          git add bun.lock .agents
-          if ! git diff --cached --quiet; then
-            git commit -m "chore(devtools): sync managed skills"
-            git push origin HEAD:${{ github.head_ref }}
+          base_sha='${{ github.event.pull_request.base.sha }}'
+          if ! git cat-file -e "${base_sha}:package.json"; then
+            echo "Base revision has no package.json; accepting initial package manifest."
+            exit 0
+          fi
+          base_version="$(git show "${base_sha}:package.json" | node -e "let source=''; process.stdin.on('data',(chunk)=>source+=chunk); process.stdin.on('end',()=>process.stdout.write(JSON.parse(source).version ?? ''))")"
+          candidate_version="$(node -p "require('./package.json').version")"
+          BASE_VERSION="$base_version" CANDIDATE_VERSION="$candidate_version" node -e '
+            const parse = (value) => {
+              const match = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/u.exec(value);
+              if (!match) throw new Error(`Expected a stable semantic version, received ${value}.`);
+              return match.slice(1).map(Number);
+            };
+            const base = parse(process.env.BASE_VERSION);
+            const candidate = parse(process.env.CANDIDATE_VERSION);
+            const index = candidate.findIndex((part, candidateIndex) => part !== base[candidateIndex]);
+            if (index !== -1 && candidate[index] < base[index]) {
+              throw new Error(`Package version rollback: ${process.env.CANDIDATE_VERSION} is lower than base ${process.env.BASE_VERSION}. Rebase and retain at least the base version before merging.`);
+            }
+          '
+
+      - name: Analyze test impact
+        id: impact
+        env:
+          ANKH_CI_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          ANKH_CI_VALIDATION_REUSE: '1'
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.name === '@ankhorage/devtools' ? 0 : 1)"; then
+            bun src/cli/bin/ci-impact.ts plan
+          else
+            bun .github/scripts/ci-impact.ts plan
           fi
 
       - name: Run build
+        if: steps.impact.outputs.reuse_build != 'true'
         run: |
           if node -e "const p=require('./package.json'); process.exit(p.scripts?.build ? 0 : 1)"; then
             bun run build
@@ -54,8 +99,20 @@ jobs:
             echo "No build script found; skipping."
           fi
 
+      - name: Validate opted-in APM owner release
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.ankh?.apm === undefined ? 1 : 0)"; then
+            bun run test:apm
+            ./node_modules/.bin/ankhorage-apm-release validate . --allow-owner-code
+          fi
+
       - name: Validate Ankhorage repository
-        run: bunx @ankhorage/ankh doctor validate .
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.name === '@ankhorage/doctor' ? 0 : 1)"; then
+            bun ./dist/cli/standalone.js validate . --enforce-repository-metadata
+          else
+            BUN_INSTALL_CACHE_DIR="${RUNNER_TEMP}/doctor-cache" bunx @ankhorage/doctor@0.15.35 validate . --enforce-repository-metadata
+          fi
 
       - name: Run lint
         run: |
@@ -81,15 +138,23 @@ jobs:
             echo "No knip:check script found; skipping."
           fi
 
-      - name: Run tests
-        run: |
-          if node -e "const p=require('./package.json'); process.exit(p.scripts?.test ? 0 : 1)"; then
-            bun run test
-          else
-            echo "No test script found; skipping."
-          fi
+      - name: Check duplicate code
+        run: bunx fallow dupes --fail-on-issues
+
+      - name: Run unit tests
+        if: steps.impact.outputs.unit != 'skip' && steps.impact.outputs.reuse_unit != 'true'
+        run: bun .github/scripts/ci-impact.ts unit
+
+      - name: Run E2E tests
+        if: steps.impact.outputs.e2e != 'skip' && steps.impact.outputs.reuse_e2e != 'true'
+        run: bun .github/scripts/ci-impact.ts e2e
+
+      - name: Run Smoke tests
+        if: steps.impact.outputs.smoke != 'skip' && steps.impact.outputs.reuse_smoke != 'true'
+        run: bun .github/scripts/ci-impact.ts smoke
 
       - name: Run typecheck
+        if: steps.impact.outputs.reuse_typecheck != 'true'
         run: |
           if node -e "const p=require('./package.json'); process.exit(p.scripts?.typecheck ? 0 : 1)"; then
             bun run typecheck
@@ -100,8 +165,39 @@ jobs:
       - name: Check changesets
         if: github.event_name == 'pull_request'
         run: |
+          base_sha='${{ github.event.pull_request.base.sha }}'
+          head_sha='${{ github.event.pull_request.head.sha }}'
+          git branch --force main "$base_sha"
+          export ANKH_PR_CHANGESET_FILES
+          ANKH_PR_CHANGESET_FILES="$(git diff --name-only --diff-filter=AMCR "$base_sha" "$head_sha" -- .changeset)"
+          if [ -z "$ANKH_PR_CHANGESET_FILES" ]; then
+            echo "No pull-request-owned Changeset files; no release requested."
+            exit 0
+          fi
+          node -e '
+            const { readFileSync } = require("node:fs");
+            const files = process.env.ANKH_PR_CHANGESET_FILES.split("\n").filter(Boolean);
+            const empty = files.filter((file) => {
+              if (!/^\.changeset\/[^/]+\.md$/u.test(file) || file === ".changeset/README.md") return false;
+              const match = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u.exec(readFileSync(file, "utf8"));
+              return match?.[1].trim() === "";
+            });
+            if (empty.length > 0) {
+              throw new Error("Empty Changesets are not supported. Remove " + empty.join(", ") + " for a no-release PR, or add release intent.");
+            }
+          '
           if node -e "const p=require('./package.json'); process.exit(p.scripts?.['changeset:status'] ? 0 : 1)"; then
             bun run changeset:status
           else
-            echo "No changeset:status script found; skipping."
+            echo "No changeset:status script found; skipping validation."
           fi
+
+      - name: Enforce Atlas cyclic-dependencies rule
+        run: cd src && bunx @ankhorage/atlas@0.14.1 --out atlas-audit.json --rule cyclic-dependencies=block
+
+      - name: Upload Atlas audit
+        if: always() && hashFiles('src/atlas-audit.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: atlas-audit
+          path: src/atlas-audit.json
