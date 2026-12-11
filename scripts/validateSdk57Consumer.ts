@@ -5,7 +5,10 @@ import path from 'node:path';
 import { EXPO_PLATFORM } from '@ankhorage/expo-runtime/platform';
 
 import { assertSdk57LocalizationConsumerAsync } from './assertSdk57LocalizationConsumerAsync';
-import { writeSdk57LocalizationConsumerFixtureAsync } from './writeSdk57LocalizationConsumerFixtureAsync';
+import {
+  type ConsumerPlatformProjection,
+  writeSdk57LocalizationConsumerFixtureAsync,
+} from './writeSdk57LocalizationConsumerFixtureAsync';
 
 interface CommandOptions {
   readonly capture?: boolean;
@@ -39,15 +42,8 @@ interface PackageIdentity {
   readonly version: string;
 }
 
-interface PlatformProjection {
-  readonly localization: { readonly name: string; readonly version: string };
-  readonly runtime: Readonly<Record<string, { readonly name: string; readonly version: string }>>;
-  readonly expoRouter: { readonly name: string; readonly version: string };
-  readonly metroRuntime: { readonly name: string; readonly version: string };
-  readonly requiredPeers: readonly { readonly name: string; readonly version: string }[];
-  readonly tooling: {
-    readonly typescript: { readonly name: string; readonly version: string };
-  };
+interface PlatformProjection extends ConsumerPlatformProjection {
+  readonly localization: PackageIdentity;
 }
 
 const repositoryRoot = path.resolve(import.meta.dir, '..');
