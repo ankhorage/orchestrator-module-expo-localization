@@ -1,5 +1,11 @@
 # @ankhorage/orchestrator-module-expo-localization
 
+## 0.8.18
+
+### Patch Changes
+
+- b453360: Update dependencies: `@ankhorage/zora`.
+
 ## 0.8.17
 
 ### Patch Changes
