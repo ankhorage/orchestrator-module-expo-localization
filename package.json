@@ -4,6 +4,7 @@
   "version": "0.8.20",
   "description": "Expo localization module for @ankhorage/orchestrator.",
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "homepage": "https://github.com/ankhorage/orchestrator-module-expo-localization#readme",
@@ -87,18 +88,19 @@
   },
   "scripts": {
     "build": "rm -rf dist tsconfig.tsbuildinfo && bun x tsc -p tsconfig.json",
+    "devtools:changeset:create": "ankh devtools changeset create",
+    "devtools:changeset:status": "ankh devtools changeset status",
+    "devtools:changeset:version": "ankh devtools changeset version",
+    "devtools:fallow:check": "ankh devtools fallow check",
+    "devtools:format:apply": "ankh devtools format apply",
+    "devtools:format:check": "ankh devtools format check",
+    "devtools:knip:check": "ankh devtools knip check",
+    "devtools:lint:apply": "ankh devtools lint apply",
+    "devtools:lint:check": "ankh devtools lint check",
     "docs": "ankhorage-prettier --check README.md",
     "test": "bun test",
     "typecheck": "bun x tsc --noEmit -p tsconfig.json && bun x tsc --noEmit -p tsconfig.scripts.json",
-    "lint": "ankhorage-eslint . --max-warnings=0",
-    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
-    "format": "ankhorage-prettier --write .",
-    "format:check": "ankhorage-prettier --check .",
-    "validate:sdk58-consumer": "bun scripts/validateSdk58Consumer.ts",
-    "changeset:status": "ankhorage-changeset status --since=origin/main",
-    "changeset": "ankhorage-changeset",
-    "version-packages": "ankhorage-changeset version",
-    "knip:check": "ankhorage-knip"
+    "validate:sdk58-consumer": "bun scripts/validateSdk58Consumer.ts"
   },
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
@@ -129,14 +131,13 @@
   "devDependencies": {
     "@ankhorage/devtools": "^3.4.6",
     "@ankhorage/zora": "^31.1.4",
-    "@types/bun": "^1.4.5",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
     "react": "19.3.0",
     "react-native": "0.88.2",
+    "@types/bun": "^1.4.5",
     "typescript": "~6.0.3"
   },
-  "packageManager": "bun@1.4.5",
   "publishConfig": {
     "access": "public"
   }
