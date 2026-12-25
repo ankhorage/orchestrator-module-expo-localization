@@ -1,5 +1,16 @@
 # @ankhorage/orchestrator-module-expo-localization
 
+## 0.9.0
+
+### Minor Changes
+
+- Upgrade to `@ankhorage/expo-runtime` 11 and `@ankhorage/contracts` 31 so that generated projects use
+  the current Expo SDK 58 platform patches. The optional `@ankhorage/zora` peer now requires `^36.0.3`.
+
+### Patch Changes
+
+- c6f0724: Update dependencies: `@ankhorage/expo-runtime`.
+
 ## 0.8.20
 
 ### Patch Changes
