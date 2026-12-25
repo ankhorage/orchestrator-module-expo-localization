@@ -1,9 +1,8 @@
+import { describe, expect, test } from 'bun:test';
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
 
 import {
   deleteExpoLocalizationTranslation,
@@ -28,7 +27,7 @@ describe('expo localization dictionary resources', () => {
       await writeExpoLocalizationDictionary({
         projectRoot,
         locale: 'en',
-        dictionary: { zebra: 'Zebra', alpha: 'Alpha' },
+        dictionary: { alpha: 'Alpha', zebra: 'Zebra' },
       });
       expect(
         await readFile(

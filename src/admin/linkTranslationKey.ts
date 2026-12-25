@@ -1,6 +1,7 @@
 import { collectExpoLocalizationTranslatableFields } from '../authoring';
 import { parseExpoLocalizationModuleConfig } from '../config';
 import { readExpoLocalizationDictionary, setExpoLocalizationTranslation } from '../resources';
+
 import type {
   ExpoLocalizationAdminHostContext,
   ExpoLocalizationLinkTranslationInput,
@@ -10,7 +11,7 @@ import type {
 export async function linkExpoLocalizationTranslationKey(
   context: ExpoLocalizationAdminHostContext,
   input: ExpoLocalizationLinkTranslationInput,
-): Promise<{ readonly key: string; readonly defaultLocale: string }> {
+): Promise<{ readonly defaultLocale: string; readonly key: string }> {
   const [rawConfig, authoring] = await Promise.all([
     context.readConfig(),
     context.readAuthoringContext(),

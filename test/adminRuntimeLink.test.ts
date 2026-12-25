@@ -1,8 +1,7 @@
+import { describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
 
 import {
   EXPO_LOCALIZATION_ADMIN_OPERATIONS,
@@ -25,10 +24,10 @@ describe('localization admin translation linking', () => {
       const result = await expoLocalizationAdminRuntime.execute(context, {
         operation: EXPO_LOCALIZATION_ADMIN_OPERATIONS.linkTranslationKey,
         input: {
-          screenId: 'home',
-          nodeId: 'title',
-          keyProp: 'i18nKey',
           key: ' home.title ',
+          keyProp: 'i18nKey',
+          nodeId: 'title',
+          screenId: 'home',
         },
       });
       expect(result).toEqual({ key: 'home.title', defaultLocale: 'en' });
@@ -58,10 +57,10 @@ describe('localization admin translation linking', () => {
         await expoLocalizationAdminRuntime.execute(context, {
           operation: EXPO_LOCALIZATION_ADMIN_OPERATIONS.linkTranslationKey,
           input: {
-            screenId: 'home',
-            nodeId: 'unknown',
-            keyProp: 'i18nKey',
             key: 'home.unknown',
+            keyProp: 'i18nKey',
+            nodeId: 'unknown',
+            screenId: 'home',
           },
         });
       } catch (error) {
@@ -93,12 +92,12 @@ function createContext(
             root: {
               id: 'title',
               type: 'Text',
-              props: { text: 'Welcome', i18nKey: '' },
+              props: { i18nKey: '', text: 'Welcome' },
             },
           },
         ],
         componentMeta: {
-          Text: { i18n: { fields: [{ keyProp: 'i18nKey', defaultTextProp: 'text' }] } },
+          Text: { i18n: { fields: [{ defaultTextProp: 'text', keyProp: 'i18nKey' }] } },
         },
       }),
     mutateManifestField,

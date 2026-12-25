@@ -1,3 +1,4 @@
+import { describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -5,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 
 import { EXPO_PLATFORM } from '@ankhorage/expo-runtime/platform';
 import type { ModuleAction, WriteFilesAction } from '@ankhorage/orchestrator';
-import { describe, expect, test } from 'bun:test';
 
 import { EXPO_LOCALIZATION_MODULE_ID } from '../src/id';
 import { expoLocalizationModule } from '../src/module';

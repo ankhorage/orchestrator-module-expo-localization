@@ -66,8 +66,8 @@ function readLoadOptions(input: unknown): ExpoLocalizationAdminLoadOptions {
 }
 
 function readSetTranslationInput(input: unknown): {
-  readonly locale: string;
   readonly key: string;
+  readonly locale: string;
   readonly value: string;
 } {
   const record = requireRecord(input);
@@ -79,8 +79,8 @@ function readSetTranslationInput(input: unknown): {
 }
 
 function readDeleteTranslationInput(input: unknown): {
-  readonly locale: string;
   readonly key: string;
+  readonly locale: string;
 } {
   const record = requireRecord(input);
   return {

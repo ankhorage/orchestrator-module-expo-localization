@@ -16,23 +16,23 @@ export class ExpoLocalizationResourceError extends Error {
 }
 
 export function resolveExpoLocalizationDictionaryPath(args: {
-  readonly projectRoot: string;
   readonly locale: string;
+  readonly projectRoot: string;
 }): string {
   const locale = normalizeExpoLocalizationLocale(args.locale);
   return path.resolve(args.projectRoot, EXPO_LOCALIZATION_RESOURCE_DIRECTORY, `${locale}.json`);
 }
 
 export async function readExpoLocalizationDictionary(args: {
-  readonly projectRoot: string;
   readonly locale: string;
+  readonly projectRoot: string;
 }): Promise<ExpoLocalizationDictionary> {
   return (await readDictionaryIfPresent(args)) ?? {};
 }
 
 export async function readExpoLocalizationDictionaries(args: {
-  readonly projectRoot: string;
   readonly locales: readonly string[];
+  readonly projectRoot: string;
 }): Promise<ExpoLocalizationDictionaries> {
   const dictionaries: ExpoLocalizationDictionaries = {};
   for (const localeInput of args.locales) {
@@ -46,9 +46,9 @@ export async function readExpoLocalizationDictionaries(args: {
 }
 
 export async function writeExpoLocalizationDictionary(args: {
-  readonly projectRoot: string;
-  readonly locale: string;
   readonly dictionary: Readonly<Record<string, string>>;
+  readonly locale: string;
+  readonly projectRoot: string;
 }): Promise<ExpoLocalizationDictionary> {
   const locale = normalizeExpoLocalizationLocale(args.locale);
   const dictionary = normalizeDictionary(args.dictionary);
@@ -72,9 +72,9 @@ export async function writeExpoLocalizationDictionary(args: {
 }
 
 export async function setExpoLocalizationTranslation(args: {
-  readonly projectRoot: string;
-  readonly locale: string;
   readonly key: string;
+  readonly locale: string;
+  readonly projectRoot: string;
   readonly value: string;
 }): Promise<ExpoLocalizationDictionary> {
   const key = normalizeTranslationKey(args.key);
@@ -86,9 +86,9 @@ export async function setExpoLocalizationTranslation(args: {
 }
 
 export async function deleteExpoLocalizationTranslation(args: {
-  readonly projectRoot: string;
-  readonly locale: string;
   readonly key: string;
+  readonly locale: string;
+  readonly projectRoot: string;
 }): Promise<ExpoLocalizationDictionary> {
   const key = normalizeTranslationKey(args.key);
   const dictionary = await readExpoLocalizationDictionary(args);
@@ -97,8 +97,8 @@ export async function deleteExpoLocalizationTranslation(args: {
 }
 
 export async function readExpoLocalizationResourceSeeds(args: {
-  readonly projectRoot: string;
   readonly locales: readonly string[];
+  readonly projectRoot: string;
   readonly legacyTranslations?: unknown;
 }): Promise<ExpoLocalizationDictionaries> {
   const legacyTranslations = parseDictionaries(args.legacyTranslations);
@@ -141,11 +141,11 @@ function normalizeDictionary(input: Readonly<Record<string, string>>): ExpoLocal
 }
 
 async function readDictionaryIfPresent(args: {
-  readonly projectRoot: string;
   readonly locale: string;
+  readonly projectRoot: string;
 }): Promise<ExpoLocalizationDictionary | null> {
   const locale = normalizeExpoLocalizationLocale(args.locale);
-  let dictionaryPath: string | null;
+  let dictionaryPath: null | string;
   try {
     dictionaryPath = await resolveExistingDictionaryPath({ ...args, locale });
   } catch (error) {
@@ -180,9 +180,9 @@ async function readDictionaryIfPresent(args: {
 }
 
 async function resolveExistingDictionaryPath(args: {
-  readonly projectRoot: string;
   readonly locale: string;
-}): Promise<string | null> {
+  readonly projectRoot: string;
+}): Promise<null | string> {
   const canonicalPath = resolveExpoLocalizationDictionaryPath(args);
   try {
     await readFile(canonicalPath, 'utf8');
@@ -206,9 +206,9 @@ async function resolveExistingDictionaryPath(args: {
 }
 
 async function removeLegacyDictionaryAliases(args: {
-  readonly projectRoot: string;
-  readonly locale: string;
   readonly dictionaryPath: string;
+  readonly locale: string;
+  readonly projectRoot: string;
 }): Promise<void> {
   const resourceDirectory = path.resolve(args.projectRoot, EXPO_LOCALIZATION_RESOURCE_DIRECTORY);
   const entries = await readResourceDirectory(resourceDirectory);
@@ -227,7 +227,7 @@ async function removeLegacyDictionaryAliases(args: {
   }
 }
 
-async function readResourceDirectory(resourceDirectory: string): Promise<string[] | null> {
+async function readResourceDirectory(resourceDirectory: string): Promise<null | string[]> {
   try {
     return await readdir(resourceDirectory);
   } catch (error) {

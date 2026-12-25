@@ -5,6 +5,7 @@ import type {
   ExpoLocalizationAdminLoadOptions,
   ExpoLocalizationAdminSnapshot,
 } from '../admin/types';
+
 import { readExpoLocalizationAdminSnapshot } from './readSnapshot';
 import type { ExpoLocalizationAdminExecutor, ExpoLocalizationAdminViewProps } from './types';
 
@@ -13,7 +14,7 @@ export function useLocalizationAdmin({ execute, onProjectChange }: ExpoLocalizat
   const [options, setOptions] = useState<ExpoLocalizationAdminLoadOptions>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<null | string>(null);
 
   const reload = useCallback(
     async (nextOptions: ExpoLocalizationAdminLoadOptions = options) => {
@@ -62,10 +63,10 @@ export function useLocalizationAdmin({ execute, onProjectChange }: ExpoLocalizat
 
 function useInitialLocalizationSnapshot(args: {
   execute: ExpoLocalizationAdminExecutor;
-  setSnapshot: Dispatch<SetStateAction<ExpoLocalizationAdminSnapshot | null>>;
-  setOptions: Dispatch<SetStateAction<ExpoLocalizationAdminLoadOptions>>;
-  setMessage: Dispatch<SetStateAction<string | null>>;
   setLoading: Dispatch<SetStateAction<boolean>>;
+  setMessage: Dispatch<SetStateAction<null | string>>;
+  setOptions: Dispatch<SetStateAction<ExpoLocalizationAdminLoadOptions>>;
+  setSnapshot: Dispatch<SetStateAction<ExpoLocalizationAdminSnapshot | null>>;
 }): void {
   const { execute, setSnapshot, setOptions, setMessage, setLoading } = args;
 

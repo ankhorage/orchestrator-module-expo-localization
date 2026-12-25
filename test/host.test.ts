@@ -1,7 +1,6 @@
+import { describe, expect, test } from 'bun:test';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
 
 import { expoLocalizationHostContribution } from '../src/host';
 import { EXPO_LOCALIZATION_MODULE_ID, expoLocalizationModule } from '../src/index';

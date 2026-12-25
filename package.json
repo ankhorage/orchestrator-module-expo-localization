@@ -1,19 +1,7 @@
 {
-  "license": "MIT",
   "name": "@ankhorage/orchestrator-module-expo-localization",
   "version": "0.8.20",
   "description": "Expo localization module for @ankhorage/orchestrator.",
-  "type": "module",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
-  "homepage": "https://github.com/ankhorage/orchestrator-module-expo-localization#readme",
-  "bugs": {
-    "url": "https://github.com/ankhorage/orchestrator-module-expo-localization/issues"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/ankhorage/orchestrator-module-expo-localization.git"
-  },
   "keywords": [
     "ankhorage",
     "expo",
@@ -23,7 +11,49 @@
     "react-native",
     "typescript"
   ],
+  "license": "MIT",
+  "homepage": "https://github.com/ankhorage/orchestrator-module-expo-localization#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ankhorage/orchestrator-module-expo-localization.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ankhorage/orchestrator-module-expo-localization/issues"
+  },
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "publishConfig": {
+    "access": "public"
+  },
   "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./host": {
+      "types": "./dist/host.d.ts",
+      "default": "./dist/host.js"
+    },
+    "./admin-view": {
+      "types": "./dist/admin-view/index.d.ts",
+      "react-native": "./dist/admin-view/index.js",
+      "default": "./dist/admin-view/index.js"
+    },
+    "./capabilities": {
+      "types": "./dist/capabilities/index.d.ts",
+      "default": "./dist/capabilities/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "templates",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
   "ankh": {
     "category": "expo-localization",
     "provider": null,
@@ -59,55 +89,30 @@
       }
     ]
   },
-  "files": [
-    "dist",
-    "templates",
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE"
-  ],
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
-    },
-    "./host": {
-      "types": "./dist/host.d.ts",
-      "default": "./dist/host.js"
-    },
-    "./admin-view": {
-      "types": "./dist/admin-view/index.d.ts",
-      "react-native": "./dist/admin-view/index.js",
-      "default": "./dist/admin-view/index.js"
-    },
-    "./capabilities": {
-      "types": "./dist/capabilities/index.d.ts",
-      "default": "./dist/capabilities/index.js"
-    }
-  },
   "scripts": {
     "build": "rm -rf dist tsconfig.tsbuildinfo && bun x tsc -p tsconfig.json",
+    "devtools:changeset:create": "ankh devtools changeset create",
+    "devtools:changeset:status": "ankh devtools changeset status",
+    "devtools:changeset:version": "ankh devtools changeset version",
+    "devtools:fallow:check": "ankh devtools fallow check",
+    "devtools:format:apply": "ankh devtools format apply",
+    "devtools:format:check": "ankh devtools format check",
+    "devtools:knip:check": "ankh devtools knip check",
+    "devtools:lint:apply": "ankh devtools lint apply",
+    "devtools:lint:check": "ankh devtools lint check",
     "docs": "ankhorage-prettier --check README.md",
     "test": "bun test",
     "typecheck": "bun x tsc --noEmit -p tsconfig.json && bun x tsc --noEmit -p tsconfig.scripts.json",
-    "lint": "ankhorage-eslint . --max-warnings=0",
-    "lint:fix": "ankhorage-eslint . --fix --max-warnings=0",
-    "format": "ankhorage-prettier --write .",
-    "format:check": "ankhorage-prettier --check .",
-    "validate:sdk58-consumer": "bun scripts/validateSdk58Consumer.ts",
-    "changeset:status": "ankhorage-changeset status --since=origin/main",
-    "changeset": "ankhorage-changeset",
-    "version-packages": "ankhorage-changeset version",
-    "knip:check": "ankhorage-knip"
+    "validate:sdk58-consumer": "bun scripts/validateSdk58Consumer.ts"
   },
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
-    "@ankhorage/contracts": "^28.5.0",
-    "@ankhorage/expo-runtime": "^9.0.15",
+    "@ankhorage/contracts": "^31.0.0",
+    "@ankhorage/expo-runtime": "^11.1.30",
     "@ankhorage/orchestrator": "^0.4.6"
   },
   "peerDependencies": {
-    "@ankhorage/zora": "^31.1.4",
+    "@ankhorage/zora": "^36.0.3",
     "expo": "^58.1.2",
     "react": ">=18.2.0",
     "react-native": "0.86.x || 0.88.x"
@@ -127,17 +132,14 @@
     }
   },
   "devDependencies": {
-    "@ankhorage/devtools": "^2.17.9",
-    "@ankhorage/zora": "^31.1.4",
+    "@ankhorage/ankh": "^0.13.50",
+    "@ankhorage/devtools": "^3.4.44",
+    "@ankhorage/zora": "^36.0.3",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
     "react": "19.3.0",
     "react-native": "0.88.2",
     "typescript": "~6.0.3"
-  },
-  "packageManager": "bun@1.4.5",
-  "publishConfig": {
-    "access": "public"
   }
 }

@@ -15,12 +15,12 @@ export async function writeSdk58LocalizationConsumerFixtureAsync(
 }
 
 export interface PlatformProjection {
-  readonly localization: { readonly name: string; readonly version: string };
-  readonly runtime: Readonly<Record<string, { readonly name: string; readonly version: string }>>;
+  readonly expoInstallExcludes: readonly string[];
   readonly expoRouter: { readonly name: string; readonly version: string };
+  readonly localization: { readonly name: string; readonly version: string };
   readonly metroRuntime: { readonly name: string; readonly version: string };
   readonly requiredPeers: readonly { readonly name: string; readonly version: string }[];
-  readonly expoInstallExcludes: readonly string[];
+  readonly runtime: Readonly<Record<string, { readonly name: string; readonly version: string }>>;
   readonly tooling: {
     readonly typescript: { readonly name: string; readonly version: string };
   };

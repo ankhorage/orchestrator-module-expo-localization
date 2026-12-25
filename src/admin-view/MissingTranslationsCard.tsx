@@ -9,8 +9,8 @@ export function MissingTranslationsCard({
 }) {
   return (
     <Card
-      title="Missing translations"
       description="Keys that are incomplete across configured locales."
+      title="Missing translations"
     >
       <View gap={6}>
         {snapshot.missingTranslations.length === 0 ? (

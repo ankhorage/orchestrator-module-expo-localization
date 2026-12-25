@@ -38,7 +38,7 @@ const SCREENS: ExpoLocalizationManifestScreen[] = [
 
 const COMPONENT_META = {
   LocalizedText: {
-    i18n: { fields: [{ keyProp: 'i18nKey', defaultTextProp: 'text' }] },
+    i18n: { fields: [{ defaultTextProp: 'text', keyProp: 'i18nKey' }] },
   },
 };
 

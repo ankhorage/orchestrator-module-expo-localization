@@ -1,8 +1,7 @@
+import { describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
 
 import {
   EXPO_LOCALIZATION_ADMIN_OPERATIONS,
@@ -29,14 +28,14 @@ describe('localization admin dictionary operations', () => {
     try {
       await expoLocalizationAdminRuntime.execute(context, {
         operation: EXPO_LOCALIZATION_ADMIN_OPERATIONS.setTranslation,
-        input: { locale: 'en', key: 'home.title', value: 'Welcome' },
+        input: { key: 'home.title', locale: 'en', value: 'Welcome' },
       });
       expect(await readExpoLocalizationDictionary({ projectRoot, locale: 'en' })).toEqual({
         'home.title': 'Welcome',
       });
       await expoLocalizationAdminRuntime.execute(context, {
         operation: EXPO_LOCALIZATION_ADMIN_OPERATIONS.deleteTranslation,
-        input: { locale: 'en', key: 'home.title' },
+        input: { key: 'home.title', locale: 'en' },
       });
       expect(await readExpoLocalizationDictionary({ projectRoot, locale: 'en' })).toEqual({});
       expect(reconfigureCount).toBe(0);

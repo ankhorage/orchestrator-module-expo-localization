@@ -1,12 +1,13 @@
-import { Button, Card, Select, TextInput, View } from '@ankhorage/zora';
 import { useState } from 'react';
+
+import { Button, Card, Select, TextInput, View } from '@ankhorage/zora';
 
 import { EXPO_LOCALIZATION_ADMIN_OPERATIONS } from '../admin/operations';
 import type { ExpoLocalizationAdminSnapshot } from '../admin/types';
 
 interface DictionaryEditorCardProps {
-  readonly snapshot: ExpoLocalizationAdminSnapshot;
   readonly busy: boolean;
+  readonly snapshot: ExpoLocalizationAdminSnapshot;
   readonly run: (operation: string, input?: unknown) => Promise<void>;
 }
 
@@ -17,38 +18,38 @@ export function DictionaryEditorCard({ snapshot, busy, run }: DictionaryEditorCa
   const localeOptions = snapshot.config.locales.map((item) => ({ value: item, label: item }));
 
   return (
-    <Card title="Dictionary entry" description="Edit the canonical locale JSON resources directly.">
+    <Card description="Edit the canonical locale JSON resources directly." title="Dictionary entry">
       <View gap={8}>
         <Select
-          value={locale}
+          disabled={busy}
           options={localeOptions}
+          value={locale}
           onValueChange={(nextLocale) => {
             setLocale(nextLocale);
             setValue(readTranslation(snapshot, nextLocale, key));
           }}
-          disabled={busy}
         />
         <TextInput
           accessibilityLabel="Translation key"
-          value={key}
           autoCapitalize="none"
+          value={key}
           onChangeText={(nextKey) => {
             setKey(nextKey);
             setValue(readTranslation(snapshot, locale, nextKey));
           }}
         />
         <TextInput
+          multiline
           accessibilityLabel="Translation value"
           value={value}
-          multiline
           onChangeText={setValue}
         />
         <DictionaryEntryActions
+          busy={busy}
           locale={locale}
+          run={run}
           translationKey={key}
           value={value}
-          busy={busy}
-          run={run}
         />
       </View>
     </Card>
@@ -56,10 +57,10 @@ export function DictionaryEditorCard({ snapshot, busy, run }: DictionaryEditorCa
 }
 
 function DictionaryEntryActions(props: {
+  readonly busy: boolean;
   readonly locale: string;
   readonly translationKey: string;
   readonly value: string;
-  readonly busy: boolean;
   readonly run: (operation: string, input?: unknown) => Promise<void>;
 }) {
   const { locale, translationKey, value, busy, run } = props;
@@ -68,8 +69,8 @@ function DictionaryEntryActions(props: {
   return (
     <View direction="row" gap={8}>
       <Button
-        loading={busy}
         disabled={!normalizedKey}
+        loading={busy}
         onPress={() =>
           void run(EXPO_LOCALIZATION_ADMIN_OPERATIONS.setTranslation, {
             locale,
@@ -81,9 +82,9 @@ function DictionaryEntryActions(props: {
         Save translation
       </Button>
       <Button
-        variant="outline"
         color="danger"
         disabled={busy || !normalizedKey}
+        variant="outline"
         onPress={() =>
           void run(EXPO_LOCALIZATION_ADMIN_OPERATIONS.deleteTranslation, {
             locale,
