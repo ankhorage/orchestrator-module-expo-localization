@@ -107,12 +107,12 @@
   },
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
-    "@ankhorage/contracts": "^28.5.0",
-    "@ankhorage/expo-runtime": "^9.0.15",
+    "@ankhorage/contracts": "^31.0.0",
+    "@ankhorage/expo-runtime": "^11.1.30",
     "@ankhorage/orchestrator": "^0.4.6"
   },
   "peerDependencies": {
-    "@ankhorage/zora": "^31.1.4",
+    "@ankhorage/zora": "^36.0.3",
     "expo": "^58.1.2",
     "react": ">=18.2.0",
     "react-native": "0.86.x || 0.88.x"
@@ -133,8 +133,8 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.50",
-    "@ankhorage/devtools": "^3.4.42",
-    "@ankhorage/zora": "^31.1.4",
+    "@ankhorage/devtools": "^3.4.44",
+    "@ankhorage/zora": "^36.0.3",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.13.3",
     "@types/react": "^19.2.14",
