@@ -133,7 +133,7 @@
   },
   "devDependencies": {
     "@ankhorage/ankh": "^0.13.50",
-    "@ankhorage/devtools": "^3.4.44",
+    "@ankhorage/devtools": "^3.4.46",
     "@ankhorage/zora": "^36.0.3",
     "@types/bun": "^1.4.5",
     "@types/node": "^24.13.3",
