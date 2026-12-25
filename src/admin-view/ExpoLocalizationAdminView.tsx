@@ -22,23 +22,23 @@ export function ExpoLocalizationAdminView(props: ExpoLocalizationAdminViewProps)
   return (
     <View gap={12}>
       {admin.message ? <Text color="danger">{admin.message}</Text> : null}
-      <LocaleManagementCard snapshot={admin.snapshot} busy={admin.busy} run={admin.run} />
+      <LocaleManagementCard busy={admin.busy} run={admin.run} snapshot={admin.snapshot} />
       <DictionaryEditorCard
+        busy={admin.busy}
         key={JSON.stringify({
           config: admin.snapshot.config,
           dictionaries: admin.snapshot.dictionaries,
         })}
-        snapshot={admin.snapshot}
-        busy={admin.busy}
         run={admin.run}
+        snapshot={admin.snapshot}
       />
       <TranslatableFieldsCard
-        key={`${admin.options.searchQuery ?? ''}:${admin.options.filter ?? 'all'}`}
-        snapshot={admin.snapshot}
-        options={admin.options}
         busy={admin.busy}
+        key={`${admin.options.searchQuery ?? ''}:${admin.options.filter ?? 'all'}`}
+        options={admin.options}
         reload={admin.reload}
         run={admin.run}
+        snapshot={admin.snapshot}
       />
       <MissingTranslationsCard snapshot={admin.snapshot} />
     </View>

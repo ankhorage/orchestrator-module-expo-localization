@@ -1,25 +1,27 @@
-import { Button, Card, Select, type SelectOption, Text, TextInput, View } from '@ankhorage/zora';
 import { useState } from 'react';
+
+import { Button, Card, Select, type SelectOption, Text, TextInput, View } from '@ankhorage/zora';
 
 import type {
   ExpoLocalizationAdminLoadOptions,
   ExpoLocalizationAdminSnapshot,
 } from '../admin/types';
+
 import { TranslatableFieldRow } from './TranslatableFieldRow';
 
 type Filter = NonNullable<ExpoLocalizationAdminLoadOptions['filter']>;
 
 const FILTER_OPTIONS: readonly SelectOption<Filter>[] = [
-  { value: 'all', label: 'All fields' },
-  { value: 'unlinked', label: 'Unlinked' },
-  { value: 'missing-translations', label: 'Missing translations' },
-  { value: 'incomplete', label: 'Incomplete' },
+  { label: 'All fields', value: 'all' },
+  { label: 'Unlinked', value: 'unlinked' },
+  { label: 'Missing translations', value: 'missing-translations' },
+  { label: 'Incomplete', value: 'incomplete' },
 ];
 
 interface TranslatableFieldsCardProps {
-  readonly snapshot: ExpoLocalizationAdminSnapshot;
-  readonly options: ExpoLocalizationAdminLoadOptions;
   readonly busy: boolean;
+  readonly options: ExpoLocalizationAdminLoadOptions;
+  readonly snapshot: ExpoLocalizationAdminSnapshot;
   readonly reload: (options: ExpoLocalizationAdminLoadOptions) => Promise<void>;
   readonly run: (operation: string, input?: unknown) => Promise<void>;
 }
@@ -30,20 +32,20 @@ export function TranslatableFieldsCard(props: TranslatableFieldsCardProps) {
 
   return (
     <Card
-      title="Translatable fields"
       description="Discover and link fields from component metadata."
+      title="Translatable fields"
     >
       <View gap={10}>
-        <View direction="row" gap={8} align="center">
+        <View align="center" direction="row" gap={8}>
           <TextInput
             accessibilityLabel="Search translatable fields"
             value={searchQuery}
             onChangeText={setSearchQuery}
           />
-          <Select value={filter} options={FILTER_OPTIONS} onValueChange={setFilter} />
+          <Select options={FILTER_OPTIONS} value={filter} onValueChange={setFilter} />
           <Button
-            variant="outline"
             disabled={props.busy}
+            variant="outline"
             onPress={() => void props.reload({ searchQuery, filter })}
           >
             Apply
@@ -56,13 +58,13 @@ export function TranslatableFieldsCard(props: TranslatableFieldsCardProps) {
         ) : (
           props.snapshot.visibleFields.map((field) => (
             <TranslatableFieldRow
-              key={`${field.screenId}:${field.nodeId}:${field.keyProp}:${field.currentKey}:${field.defaultText}`}
+              busy={props.busy}
               field={field}
+              key={`${field.screenId}:${field.nodeId}:${field.keyProp}:${field.currentKey}:${field.defaultText}`}
               missingLocales={
                 props.snapshot.missingTranslations.find((item) => item.key === field.currentKey)
                   ?.missingLocales ?? []
               }
-              busy={props.busy}
               run={props.run}
             />
           ))

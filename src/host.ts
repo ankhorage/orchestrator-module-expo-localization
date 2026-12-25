@@ -33,8 +33,8 @@ export const expoLocalizationHostContribution = {
     title: 'Localization',
     description: 'Configure supported locales and the default locale.',
     fields: [
-      { key: 'defaultLocale', label: 'Default locale', control: 'text', required: true },
-      { key: 'locales', label: 'Locales', control: 'string-list', required: true },
+      { control: 'text', key: 'defaultLocale', label: 'Default locale', required: true },
+      { control: 'string-list', key: 'locales', label: 'Locales', required: true },
     ],
   },
   adminRuntime: expoLocalizationAdminRuntime,

@@ -1,12 +1,13 @@
-import { Button, Card, Text, TextInput, View } from '@ankhorage/zora';
 import { useState } from 'react';
+
+import { Button, Card, Text, TextInput, View } from '@ankhorage/zora';
 
 import { EXPO_LOCALIZATION_ADMIN_OPERATIONS } from '../admin/operations';
 import type { ExpoLocalizationAdminSnapshot } from '../admin/types';
 
 interface LocaleManagementCardProps {
-  readonly snapshot: ExpoLocalizationAdminSnapshot;
   readonly busy: boolean;
+  readonly snapshot: ExpoLocalizationAdminSnapshot;
   readonly run: (operation: string, input?: unknown) => Promise<void>;
 }
 
@@ -15,28 +16,28 @@ export function LocaleManagementCard({ snapshot, busy, run }: LocaleManagementCa
   const { config } = snapshot;
 
   return (
-    <Card title="Locales" description="Configure supported locales and the default locale.">
+    <Card description="Configure supported locales and the default locale." title="Locales">
       <View gap={8}>
         {config.locales.map((locale) => (
           <LocaleRow
+            busy={busy}
+            canRemove={config.locales.length > 1}
+            defaultLocale={config.defaultLocale}
             key={locale}
             locale={locale}
-            defaultLocale={config.defaultLocale}
-            canRemove={config.locales.length > 1}
-            busy={busy}
             run={run}
           />
         ))}
-        <View direction="row" gap={8} align="center">
+        <View align="center" direction="row" gap={8}>
           <TextInput
             accessibilityLabel="New locale"
-            value={newLocale}
             autoCapitalize="none"
+            value={newLocale}
             onChangeText={setNewLocale}
           />
           <Button
-            loading={busy}
             disabled={!newLocale.trim()}
+            loading={busy}
             onPress={() => {
               const locale = newLocale.trim();
               setNewLocale('');
@@ -52,23 +53,23 @@ export function LocaleManagementCard({ snapshot, busy, run }: LocaleManagementCa
 }
 
 function LocaleRow(props: {
-  readonly locale: string;
-  readonly defaultLocale: string;
-  readonly canRemove: boolean;
   readonly busy: boolean;
+  readonly canRemove: boolean;
+  readonly defaultLocale: string;
+  readonly locale: string;
   readonly run: (operation: string, input?: unknown) => Promise<void>;
 }) {
   const { locale, defaultLocale, canRemove, busy, run } = props;
   const isDefault = locale === defaultLocale;
 
   return (
-    <View direction="row" gap={8} align="center" justify="space-between">
+    <View align="center" direction="row" gap={8} justify="space-between">
       <Text>{isDefault ? `${locale} (default)` : locale}</Text>
       <View direction="row" gap={8}>
         {!isDefault ? (
           <Button
-            variant="outline"
             disabled={busy}
+            variant="outline"
             onPress={() =>
               void run(EXPO_LOCALIZATION_ADMIN_OPERATIONS.setDefaultLocale, { locale })
             }
@@ -77,9 +78,9 @@ function LocaleRow(props: {
           </Button>
         ) : null}
         <Button
-          variant="outline"
           color="danger"
           disabled={busy || !canRemove}
+          variant="outline"
           onPress={() => void run(EXPO_LOCALIZATION_ADMIN_OPERATIONS.removeLocale, { locale })}
         >
           Remove

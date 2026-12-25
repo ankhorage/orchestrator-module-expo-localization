@@ -1,9 +1,9 @@
+import { describe, expect, test } from 'bun:test';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
 import { createOrchestrator, defineModule, type ModuleAction } from '@ankhorage/orchestrator';
-import { describe, expect, test } from 'bun:test';
 
 import {
   readExpoLocalizationDictionary,

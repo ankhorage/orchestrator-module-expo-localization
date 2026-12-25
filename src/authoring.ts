@@ -4,8 +4,8 @@ export interface ExpoLocalizationManifestNode {
   readonly id: string;
   readonly type: string;
   readonly alias?: string;
-  readonly props?: Readonly<Record<string, unknown>>;
   readonly children?: readonly ExpoLocalizationManifestNode[];
+  readonly props?: Readonly<Record<string, unknown>>;
 }
 
 export interface ExpoLocalizationManifestScreen {
@@ -14,8 +14,8 @@ export interface ExpoLocalizationManifestScreen {
 }
 
 export interface ExpoLocalizationComponentMetaField {
-  readonly keyProp: string;
   readonly defaultTextProp: string;
+  readonly keyProp: string;
 }
 
 export interface ExpoLocalizationComponentMeta {
@@ -29,28 +29,28 @@ export type ExpoLocalizationComponentMetaRegistry = Readonly<
 >;
 
 export interface ExpoLocalizationTranslatableField {
-  readonly screenId: string;
-  readonly nodeId: string;
   readonly componentName: string;
-  readonly keyProp: string;
-  readonly defaultTextProp: string;
   readonly currentKey: string;
   readonly defaultText: string;
+  readonly defaultTextProp: string;
+  readonly keyProp: string;
+  readonly nodeId: string;
   readonly path: string;
+  readonly screenId: string;
 }
 
 export interface ExpoLocalizationMissingTranslation {
+  readonly fieldCount: number;
   readonly key: string;
   readonly missingLocales: readonly string[];
-  readonly fieldCount: number;
 }
 
 export type ExpoLocalizationFieldFilter =
-  'all' | 'unlinked' | 'missing-translations' | 'incomplete';
+  'all' | 'incomplete' | 'missing-translations' | 'unlinked';
 
 export function collectExpoLocalizationTranslatableFields(args: {
-  readonly screens: readonly ExpoLocalizationManifestScreen[];
   readonly componentMeta: ExpoLocalizationComponentMetaRegistry;
+  readonly screens: readonly ExpoLocalizationManifestScreen[];
 }): ExpoLocalizationTranslatableField[] {
   const refs: ExpoLocalizationTranslatableField[] = [];
 
@@ -62,9 +62,9 @@ export function collectExpoLocalizationTranslatableFields(args: {
 }
 
 export function findExpoLocalizationMissingTranslations(args: {
+  readonly dictionaries: ExpoLocalizationDictionaries;
   readonly fields: readonly ExpoLocalizationTranslatableField[];
   readonly locales: readonly string[];
-  readonly dictionaries: ExpoLocalizationDictionaries;
 }): ExpoLocalizationMissingTranslation[] {
   const fieldCounts = new Map<string, number>();
   for (const field of args.fields) {
@@ -84,11 +84,11 @@ export function findExpoLocalizationMissingTranslations(args: {
 }
 
 export function filterExpoLocalizationTranslatableFields(args: {
-  readonly fields: readonly ExpoLocalizationTranslatableField[];
-  readonly searchQuery?: string;
-  readonly filter?: ExpoLocalizationFieldFilter;
-  readonly locales: readonly string[];
   readonly dictionaries: ExpoLocalizationDictionaries;
+  readonly fields: readonly ExpoLocalizationTranslatableField[];
+  readonly locales: readonly string[];
+  readonly filter?: ExpoLocalizationFieldFilter;
+  readonly searchQuery?: string;
 }): ExpoLocalizationTranslatableField[] {
   const query = args.searchQuery?.trim().toLowerCase() ?? '';
   const filter = args.filter ?? 'all';

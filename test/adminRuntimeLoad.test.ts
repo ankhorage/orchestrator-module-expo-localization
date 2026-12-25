@@ -1,8 +1,7 @@
+import { describe, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-
-import { describe, expect, test } from 'bun:test';
 
 import {
   EXPO_LOCALIZATION_ADMIN_OPERATIONS,
@@ -59,13 +58,13 @@ const AUTHORING_CONTEXT = {
         id: 'root',
         type: 'Box',
         children: [
-          { id: 'title', type: 'Text', props: { text: 'Welcome', i18nKey: 'home.title' } },
+          { id: 'title', type: 'Text', props: { i18nKey: 'home.title', text: 'Welcome' } },
           { id: 'subtitle', type: 'Text', props: { text: 'Subheading' } },
         ],
       },
     },
   ],
   componentMeta: {
-    Text: { i18n: { fields: [{ keyProp: 'i18nKey', defaultTextProp: 'text' }] } },
+    Text: { i18n: { fields: [{ defaultTextProp: 'text', keyProp: 'i18nKey' }] } },
   },
 } as const;
