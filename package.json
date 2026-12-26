@@ -129,7 +129,7 @@
   "dependencies": {
     "@ankhorage/capability": "^0.2.3",
     "@ankhorage/contracts": "^31.3.0",
-    "@ankhorage/expo-runtime": "^11.2.1",
+    "@ankhorage/expo-runtime": "^11.3.0",
     "@ankhorage/orchestrator": "^0.4.6"
   },
   "peerDependencies": {
