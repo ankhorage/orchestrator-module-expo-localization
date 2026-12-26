@@ -1,5 +1,11 @@
 # @ankhorage/orchestrator-module-expo-localization
 
+## 0.9.14
+
+### Patch Changes
+
+- 953aedf: Update dependencies: `@ankhorage/expo-runtime`.
+
 ## 0.9.13
 
 ### Patch Changes
