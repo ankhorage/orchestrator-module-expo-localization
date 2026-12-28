@@ -153,7 +153,7 @@
     }
   },
   "devDependencies": {
-    "@ankhorage/ankh": "^0.13.57",
+    "@ankhorage/ankh": "^0.13.58",
     "@ankhorage/devtools": "^4.0.8",
     "@ankhorage/zora": "^36.10.6",
     "@types/bun": "^1.4.5",
