@@ -6,7 +6,7 @@
       "name": "@ankhorage/orchestrator-module-expo-localization",
       "dependencies": {
         "@ankhorage/capability": "^0.2.3",
-        "@ankhorage/contracts": "^31.7.0",
+        "@ankhorage/contracts": "^31.8.0",
         "@ankhorage/expo-runtime": "^11.7.5",
         "@ankhorage/orchestrator": "^0.4.6",
       },
@@ -52,7 +52,7 @@
 
     "@ankhorage/connection": ["@ankhorage/connection@0.3.0", "", {}, "sha512-pxXaBy8eTtBdUpbCDzh+MKc/F/br+w1tpWb/gZqB+Q3WRPy9ADZzE7rICXqb9IIzez3C5D62zSbF75xCzEonBw=="],
 
-    "@ankhorage/contracts": ["@ankhorage/contracts@31.7.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.5.0", "@ankhorage/structure": "^0.5.1", "@ankhorage/utility": "^1.15.0" } }, "sha512-0zNZOgvEo039HT0lVEw4U/3x7tW6+sr6dVEkoc3JX6Ho4PEneuTX6cQsbmOk4te0aNnqCTVDODrUDwps9f5mAQ=="],
+    "@ankhorage/contracts": ["@ankhorage/contracts@31.8.0", "", { "dependencies": { "@ankhorage/color-theory": "^0.5.0", "@ankhorage/structure": "^0.5.1", "@ankhorage/utility": "^1.15.0" } }, "sha512-953v6AAlrq5ELuhPVdVyzgs/iwUwfF60JetHIOKHvNPo2k/gdYQrA3OBZEjZL8KnCfUrVYoSWNjET5dtPuuEsw=="],
 
     "@ankhorage/data-sources": ["@ankhorage/data-sources@2.14.0", "", { "dependencies": { "@ankhorage/contracts": "^31.7.0", "h5wasm": "^0.11.1" } }, "sha512-mo8RRK2O7og+kGdwwMmxdkxHkZgu/0HBsS3urSJNSB0zVHl98HTPMLvzErLNWxSE3+v8b9x6nsdoagjmEWxSHg=="],
 
