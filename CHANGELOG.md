@@ -1,5 +1,11 @@
 # @ankhorage/orchestrator-module-expo-localization
 
+## 0.9.41
+
+### Patch Changes
+
+- ec37db2: Update dependencies: `@ankhorage/expo-runtime`.
+
 ## 0.9.40
 
 ### Patch Changes
