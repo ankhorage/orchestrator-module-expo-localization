@@ -1,6 +1,6 @@
 {
   "name": "@ankhorage/orchestrator-module-expo-localization",
-  "version": "0.9.51",
+  "version": "0.9.52",
   "description": "Expo localization module for @ankhorage/orchestrator.",
   "keywords": [
     "ankhorage",
