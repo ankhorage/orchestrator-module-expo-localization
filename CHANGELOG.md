@@ -1,5 +1,11 @@
 # @ankhorage/orchestrator-module-expo-localization
 
+## 0.9.64
+
+### Patch Changes
+
+- a849031: Update dependencies: `@ankhorage/contracts`.
+
 ## 0.9.63
 
 ### Patch Changes
